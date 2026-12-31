@@ -1,0 +1,39 @@
+name: Game browser tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install project and browser test tools
+        run: |
+          npm install
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Build game
+        run: npm run build
+      - name: Run game in browser and capture visual evidence
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/game-server.log 2>&1 &
+          echo $! > /tmp/game-server.pid
+          for i in {1..30}; do
+            curl -fsS http://127.0.0.1:4173/Open-World-Racer/ >/dev/null && break
+            sleep 2
+          done
+          node tests/browser-check.mjs
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-roads-browser-test
+          path: artifacts/
+          if-no-files-found: ignore
