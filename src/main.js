@@ -142,6 +142,77 @@ document.querySelectorAll('[data-control]').forEach(b => {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, e => { e.preventDefault(); keys[k] = false; }));
 });
 let speed = 0, steering = 0, distance = 0;
+const missionPanel = document.querySelector('#mission-panel');
+const missionStatus = document.querySelector('#mission-status');
+const missionCancel = document.querySelector('#mission-cancel');
+const missionButtons = [...document.querySelectorAll('[data-mission]')];
+let activeMission = null, missionElapsed = 0, missionProgress = 0, missionStartDistance = 0;
+let speedHold = 0, checkpointGates = [];
+function clearMissionGates() {
+  checkpointGates.forEach(g => scene.remove(g));
+  checkpointGates = [];
+}
+function finishMission(success, message) {
+  activeMission = null; clearMissionGates();
+  missionStatus.textContent = (success ? '🏁 MISSION COMPLETE — ' : 'MISSION ENDED — ') + message;
+  missionCancel.hidden = true;
+  missionButtons.forEach(b => b.disabled = false);
+}
+function startMission(type) {
+  clearMissionGates();
+  activeMission = type; missionElapsed = 0; missionProgress = 0;
+  missionStartDistance = distance; speedHold = 0;
+  missionButtons.forEach(b => b.disabled = true);
+  missionCancel.hidden = false;
+  if (type === 'sprint') {
+    for (let i = 1; i <= 4; i++) {
+      const z = car.position.z - i * 58;
+      const gate = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.32, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0x53f0b4, transparent: true, opacity: 0.88 }));
+      gate.position.set(roadX(z), 4.6, z); scene.add(gate); checkpointGates.push(gate);
+    }
+    missionStatus.textContent = 'ROAD RUSH: pass all 4 glowing gates. Time limit: 90 seconds.';
+  } else if (type === 'speed') {
+    missionStatus.textContent = 'VELOCITY: keep your speed at 150 km/h or higher for 8 seconds.';
+  } else {
+    missionStatus.textContent = 'LONG RUN: cover 1.2 km. Keep moving and enjoy the route.';
+  }
+}
+missionButtons.forEach(b => b.addEventListener('click', () => startMission(b.dataset.mission)));
+missionCancel.addEventListener('click', () => {
+  activeMission = null; clearMissionGates(); missionCancel.hidden = true;
+  missionStatus.textContent = 'Mission abandoned. Free roam resumed.';
+  missionButtons.forEach(b => b.disabled = false);
+});
+function updateMission(dt) {
+  if (!activeMission) return;
+  missionElapsed += dt;
+  if (activeMission === 'sprint') {
+    const gate = checkpointGates[missionProgress];
+    if (gate && car.position.z <= gate.position.z + 1) {
+      if (Math.abs(car.position.x - gate.position.x) < 8.5) {
+        gate.material.color.setHex(0xffd45b); gate.visible = false; missionProgress++;
+        missionStatus.textContent = 'ROAD RUSH: checkpoint ' + missionProgress + '/4 — ' + Math.ceil(90 - missionElapsed) + 's left.';
+        if (missionProgress === 4) { finishMission(true, 'All four checkpoints cleared in ' + missionElapsed.toFixed(1) + 's.'); return; }
+      } else {
+        finishMission(false, 'You missed a checkpoint. Try the sprint again.');
+        return;
+      }
+    }
+    if (missionElapsed >= 90) finishMission(false, 'The 90-second limit expired.');
+  } else if (activeMission === 'speed') {
+    speedHold = speed >= 150 ? speedHold + dt : 0;
+    missionStatus.textContent = 'VELOCITY: ' + speedHold.toFixed(1) + ' / 8.0 seconds at 150+ km/h';
+    if (speedHold >= 8) finishMission(true, 'Speed target held for 8 seconds.');
+    else if (missionElapsed >= 75) finishMission(false, 'Time ran out before the speed target was held.');
+  } else if (activeMission === 'distance') {
+    const travelled = distance - missionStartDistance;
+    missionStatus.textContent = 'LONG RUN: ' + Math.min(1.2, travelled / 1000).toFixed(2) + ' / 1.20 km';
+    if (travelled >= 1200) finishMission(true, 'You completed the 1.2 km open-road run.');
+    else if (missionElapsed >= 180) finishMission(false, 'The 3-minute time limit expired.');
+  }
+}
+
 const speedText = document.querySelector('#speed'), distanceText = document.querySelector('#distance');
 const clock = new THREE.Clock(), look = new THREE.Vector3();
 function animate() {
@@ -158,6 +229,7 @@ function animate() {
   car.position.x = THREE.MathUtils.clamp(car.position.x, -145, 145);
   distance += speed * dt * 0.19;
   wheels.forEach(w => { w.rotation.x -= speed * dt * 0.04; });
+  updateMission(dt);
   look.set(car.position.x, 2.7, car.position.z);
   const desired = new THREE.Vector3(car.position.x, 7.2, car.position.z + 15);
   camera.position.lerp(desired, 1 - Math.exp(-3.2 * dt)); camera.lookAt(look);
