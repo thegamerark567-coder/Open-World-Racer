@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import './style.css';
 
 const scene = new THREE.Scene();
@@ -14,6 +18,11 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.34, 0.42, 0.88);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
 document.body.prepend(renderer.domElement);
 
 const mat = (color, roughness = 1, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -235,11 +244,12 @@ function animate() {
   camera.position.lerp(desired, 1 - Math.exp(-3.2 * dt)); camera.lookAt(look);
   speedText.textContent = String(Math.round(speed)).padStart(3, '0');
   distanceText.textContent = (distance / 1000).toFixed(1) + ' KM';
-  renderer.render(scene, camera);
+  composer.render();
 }
 camera.position.set(0, 7.2, 15); animate();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.8));
 });
