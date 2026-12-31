@@ -1,16 +1,19 @@
 # Horizon Roads — Open World Racer
 
-An original open-world festival racing prototype built with Three.js. It takes inspiration from the freedom, scenic driving and festival atmosphere of open-world racing games while developing its own identity.
+An original open-world festival racing prototype built with Three.js.
 
-## Current prototype
-- Scenic valley, distant mountains and winding road
-- Festival outpost and roadside trees
-- Original placeholder sports coupe
-- Follow camera, speed display and mobile touch controls
-- Keyboard controls (WASD / arrow keys)
+## Visual upgrade
+- Cinematic ACES tone mapping, directional sunlight, soft shadows and atmospheric fog.
+- Layered mountain ranges, rolling foothills, roadside trees and rocks.
+- Detailed asphalt road with edge lines and center markings.
+- More detailed original sports coupe with metallic paint, glass, wheels, lights and spoiler.
+- Adaptive rendering settings: reduced antialiasing, pixel ratio and shadow-map size on mobile devices.
+
+## Controls
+- Keyboard: WASD or arrow keys.
+- Touch: on-screen steering, brake and accelerator buttons.
 
 ## Run
-npm install
-npm run dev -- --host 0.0.0.0
+Install dependencies with `npm install`, then start the Vite dev server with `npm run dev`.
 
-This is an early visual and driving prototype, not a finished game.
+This is an early browser prototype. The visual style is inspired by premium PC open-world racers, but it is not yet at Forza-level fidelity and has not been performance-tested across phones. High-end graphics settings are intentionally scaled down on mobile to keep the game responsive.
