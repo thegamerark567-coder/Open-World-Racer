@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#101820" />
+    <title>Open World Racer</title>
+  </head>
+  <body>
+    <div id="hud">
+      <div class="brand">OPEN WORLD <span>RACER</span></div>
+      <div class="speed"><strong id="speed">000</strong><small>KM/H</small></div>
+      <div class="hint">WASD / ARROWS TO DRIVE</div>
+    </div>
+    <div id="controls" aria-label="Driving controls">
+      <button data-control="left">◀</button>
+      <button data-control="brake">▼</button>
+      <button data-control="right">▶</button>
+      <button data-control="gas" class="gas">▲</button>
+    </div>
+    <div id="loading">BUILDING YOUR WORLD…</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
