@@ -111,7 +111,7 @@ const black = mat(0x11161a, 0.55), rubber = mat(0x080b0e), chrome = mat(0xaab8c1
 const body = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.62, 4.25), red); body.position.y = 0.78; body.castShadow = true; car.add(body);
 const lower = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.25, 4.1), black); lower.position.y = 0.53; car.add(lower);
 const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.66, 1.95), glass); cabin.position.set(0, 1.35, -0.12); cabin.castShadow = true; car.add(cabin);
-const roof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.1, 1.7), red); roof.position.set(0, 1.7, -0.1); car.add(roof);
+const carRoof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.1, 1.7), red); carRoof.position.set(0, 1.7, -0.1); car.add(carRoof);
 for (const x of [-1, 1]) {
   const side = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.23, 2.15), red); side.position.set(x * 1.02, 1.12, -0.1); car.add(side);
   const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.28), red); mirror.position.set(x * 1.12, 1.27, -0.8); car.add(mirror);
